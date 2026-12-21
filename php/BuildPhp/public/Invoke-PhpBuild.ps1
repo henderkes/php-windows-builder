@@ -85,6 +85,14 @@ function Invoke-PhpBuild {
             $task = [System.IO.Path]::GetFileName($taskTemplate)
             Copy-Item -Path $taskTemplate -Destination $task -Force
 
+            if ($buildVersion.PhpVersion -match '^(master|8\.7)(\.|$)') {
+                Copy-Item "$PSScriptRoot\..\runner\clang.bat" "$buildDirectory\php-sdk\phpsdk-local.bat"
+                # The SDK's SBOM tool only recognizes MSVC archive names.
+                $sbomPath = Join-Path $buildDirectory 'php-sdk\bin\phpsdk_sbom.php'
+                $script = [IO.File]::ReadAllText($sbomPath).Replace('v[sc]\d+', '(?:v[sc]\d+|clang)')
+                [IO.File]::WriteAllText($sbomPath, $script)
+            }
+
             Invoke-PhpSdkStarter -BuildDirectory $buildDirectory -VsConfig $VsConfig -Arch $Arch -Task $task
 
             $artifacts = if ($Ts -eq "ts") {"..\obj\Release_TS\php-*.zip"} else {"..\obj\Release\php-*.zip"}

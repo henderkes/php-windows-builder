@@ -59,6 +59,9 @@ function Add-TestRequirements {
 
         $currentDirectory = (Get-Location).Path
         $binZipFilePath = Join-Path $ArtifactsDirectory $binZipFile
+        if(-not(Test-Path -LiteralPath $binZipFilePath)) {
+            $binZipFilePath = Join-Path $ArtifactsDirectory "php-$versionInUrl-$tsPart-clang-$Arch.zip"
+        }
         $binDirectoryPath = Join-Path $currentDirectory phpbin
 
         $testZipFilePath = Join-Path $ArtifactsDirectory $testZipFile
